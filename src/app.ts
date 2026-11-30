@@ -2,6 +2,12 @@ import express, { type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
+import { sendSuccess } from "./shared/responses/api-response.js";
+import { RESPONSE_MESSAGE } from "./shared/responses/response-messages.js";
+import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
+import { errorMiddleware } from "./middlewares/error.middleware.js";
+// import { ApiError } from "./shared/errors/api-error.js";
+import { requestLoggerMiddleware } from "./middlewares/request-logger.middleware.js";
 
 const app = express();
 
@@ -17,18 +23,46 @@ app.use([
   // Body parsing
   express.json(),
   express.urlencoded({ extended: true }),
+  // Request Logger
+  requestLoggerMiddleware
 ]);
+
+
 
 // Health Route
 app.get("/api/v1/health", (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "API is running",
-    data: {
-      service: "Database-Driven REST API",
-      status: "healthy",
-    },
+  return sendSuccess(res, RESPONSE_MESSAGE.SUCCESS, {
+    service: "Database-Driven REST API",
+    status: "healthy",
   });
 });
+
+// Root Route
+app.get("/", (_req: Request, res: Response) => {
+  return sendSuccess(
+    res,
+    RESPONSE_MESSAGE.SUCCESS,
+    {
+      service: "Database-Driven REST API",
+    },
+    200,
+  );
+});
+
+// Temporary Error Testing
+// app.get("/api/v1/test-error", ()=>{
+//   throw new ApiError("This is a test", 400)
+// })
+// app.get("/api/v1/test-unexpected-error", ()=>{
+//   throw new Error(`Sensitive internal details`)
+// })
+
+// 404 Not Found middleware
+app.use(notFoundMiddleware)
+
+// Centralized Error Middleware
+app.use(errorMiddleware)
+
+
 
 export default app;
