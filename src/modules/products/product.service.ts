@@ -1,8 +1,5 @@
-import {
-  createProductRepository,
-  findAllProductsRepository,
-  findProductByIdRepository,
-} from "./product.repository.js";
+
+import { productRepository } from "./product.repository.js";
 import type {
   CreateProductInput,
   Product,
@@ -11,7 +8,7 @@ import type {
 
 // Create a new product
 export const createProduct = (input: CreateProductInput): Product => {
-  return createProductRepository(input);
+  return productRepository.create(input);
 };
 
 // Get all products with Search and Pagination
@@ -26,7 +23,7 @@ export const getAllProducts = (
     totalPages: number;
   };
 } => {
-  const allProducts = findAllProductsRepository();
+  const allProducts = productRepository.findAll();
 
   const filteredProducts = query.search
     ? allProducts.filter((product) =>
@@ -56,6 +53,6 @@ export const getAllProducts = (
 // Get a product by ID
 
 export const getProductById = (productId: number): Product | undefined => {
-  return findProductByIdRepository(productId);
+  return productRepository.findById(productId);
 };
 
