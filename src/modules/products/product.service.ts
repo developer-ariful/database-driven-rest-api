@@ -1,35 +1,21 @@
+import {
+  createProductRepository,
+  findAllProductsRepository,
+  findProductByIdRepository,
+} from "./product.repository.js";
 import type {
   CreateProductInput,
   Product,
   ProductQuery,
 } from "./product.types.js";
 
-const products: Product[] = [];
-
-let nextProductId = 1;
+// Create a new product
 export const createProduct = (input: CreateProductInput): Product => {
-  const product: Product = {
-    id: nextProductId++,
-    name: input.name,
-    price: input.price,
-    ...(input.description !== undefined
-      ? { description: input.description }
-      : {}),
-  };
-
-  products.push(product);
-  return product;
+  return createProductRepository(input);
 };
 
-export const getAllProducts = (): Product[] => {
-  return [...products];
-};
-
-export const getProductById = (productId: number): Product | undefined => {
-  return products.find((product) => product.id === productId);
-};
-
-export const getProducts = (
+// Get all products with Search and Pagination
+export const getAllProducts = (
   query: ProductQuery,
 ): {
   products: Product[];
@@ -40,11 +26,13 @@ export const getProducts = (
     totalPages: number;
   };
 } => {
+  const allProducts = findAllProductsRepository();
+
   const filteredProducts = query.search
-    ? products.filter((product) =>
+    ? allProducts.filter((product) =>
         product.name.toLowerCase().includes(query.search!.toLowerCase()),
       )
-    : products;
+    : allProducts;
 
   const total = filteredProducts.length;
   const startIndex = (query.page - 1) * query.limit;
@@ -64,3 +52,10 @@ export const getProducts = (
     },
   };
 };
+
+// Get a product by ID
+
+export const getProductById = (productId: number): Product | undefined => {
+  return findProductByIdRepository(productId);
+};
+
